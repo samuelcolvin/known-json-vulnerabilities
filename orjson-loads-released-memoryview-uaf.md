@@ -9,6 +9,9 @@
 - **Published:** 2026-12-10
 - **Credit:** Trail of Bits and OpenAI
 
+- **Ecosystem:** Python
+- **Category:** JSON library
+
 ## Details
 
 `orjson.loads()` reads the buffer address and length straight from a C-contiguous
@@ -37,7 +40,14 @@ freed memory.
 Pass `bytes` instead of `memoryview`, or switch to stdlib `json` or
 [meteorjson](https://github.com/trailofbits/meteorjson).
 
+## Checking another library
+
+**Probe:** Pass a released contiguous memoryview through the input API after releasing its backing storage; also test live and non-contiguous views as controls.
+
+**Expected result:** Validate the view through the buffer protocol or equivalent lifetime checks before reading its pointer. Reject a released view without dereferencing freed storage.
+
 ## Sources
 
 - https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/
 - https://cveawg.mitre.org/api/cve/CVE-2026-111189
+- https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/111xxx/CVE-2026-111189.json

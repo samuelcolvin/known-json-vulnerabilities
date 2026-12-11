@@ -14,6 +14,13 @@
 
 The CBOR backend skips the `maxNameLength` stream constraint.
 
+## Checking another library
+
+**Probe:** Set a small name cap and parse CBOR maps with both definite-length and chunked oversized text keys, keeping value-string limits large.
+
+**Expected result:** The binary backend enforces the name budget before allocation/growth. Tests against textual JSON alone do not verify CBOR constraints.
+
 ## Sources
 
 - https://nvd.nist.gov/vuln/detail/CVE-2026-68495
+- https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/68xxx/CVE-2026-68495.json

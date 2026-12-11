@@ -9,6 +9,9 @@
 - **Published:** 2026-12-08 (CERT/CC)
 - **Credit:** Alexis Challande (Trail of Bits) and OpenAI researchers
 
+- **Ecosystem:** Python
+- **Category:** JSON library
+
 ## Details
 
 `NumpyF64Array::write` reserves `size_of::<f64>()`, eight bytes, for each element.
@@ -38,8 +41,15 @@ Heap corruption: a crash or denial of service, and possibly code execution.
 Don't use `OPT_SERIALIZE_NUMPY` on untrusted arrays. Validate array sizes and
 values first, or switch to [meteorjson](https://github.com/trailofbits/meteorjson).
 
+## Checking another library
+
+**Probe:** Enable NumPy serialization and use contiguous float64 arrays with values whose JSON text is much longer than eight bytes; vary array length and shape.
+
+**Expected result:** Reservation accounts for textual width, commas and delimiters with checked arithmetic, and every numeric write has capacity. Binary element size is not its encoded size.
+
 ## Sources
 
 - https://kb.cert.org/vuls/id/691395
 - https://www.issoh.co.jp/md/tech/21185
 - https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/
+- https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/120xxx/CVE-2026-120506.json

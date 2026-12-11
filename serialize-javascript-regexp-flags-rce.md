@@ -14,6 +14,12 @@
 
 Attacker-controlled `RegExp.flags` or `Date.toISOString` values end up unescaped in the output, so evaluating the serialized code runs attacker code.
 
+## Checking another library
+
+**Probe:** Supply RegExp-like objects with controlled flags and Date-like objects with controlled toISOString results, then evaluate generated output only in a test realm with a harmless sentinel.
+
+**Expected result:** Both generated arguments are escaped as data and cannot alter code structure. Serialization alone is not the execution step; the application must later evaluate/embed the output.
+
 ## Sources
 
 - https://github.com/advisories/GHSA-5c6j-r48x-rmvq

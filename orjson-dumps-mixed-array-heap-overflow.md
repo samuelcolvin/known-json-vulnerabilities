@@ -9,6 +9,9 @@
 - **Published:** 2026-12-10
 - **Credit:** Trail of Bits and OpenAI
 
+- **Ecosystem:** Python
+- **Category:** JSON library
+
 ## Details
 
 The default compact serializer reserves output capacity for a whole list or tuple
@@ -41,7 +44,14 @@ This may overlap with
 both come from unchecked writes in the compact serializer in release builds. No
 source confirms or rules out the overlap.
 
+## Checking another library
+
+**Probe:** Serialize lists/tuples containing strings followed by numbers while varying string escaping, length and buffer alignment in release builds with memory instrumentation.
+
+**Expected result:** Each write checks actual remaining capacity after earlier strings consume it. Container-level pre-reservation is not a valid continuing bound for unchecked later numeric writes.
+
 ## Sources
 
 - https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/
 - https://cveawg.mitre.org/api/cve/CVE-2026-111186
+- https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/111xxx/CVE-2026-111186.json

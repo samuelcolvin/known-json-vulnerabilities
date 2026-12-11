@@ -14,6 +14,12 @@
 
 The UTF-8 iteration helpers compute pointers outside the buffer when walking forward or backtracking over malformed input. Two advisories, no CVEs.
 
+## Checking another library
+
+**Probe:** Exercise forward/backward UTF-8 iteration on empty, one-byte, truncated and malformed buffers at allocation boundaries under UBSan/ASan.
+
+**Expected result:** Bounds are established before forming or subtracting pointers, not merely before dereferencing them. Record which helper and direction each advisory covers.
+
 ## Sources
 
 - https://github.com/advisories/GHSA-ggc9-rpv2-xgpm

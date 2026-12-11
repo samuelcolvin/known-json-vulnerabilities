@@ -9,6 +9,9 @@
 - **Published:** 2026-12-10
 - **Credit:** Trail of Bits (Alexis Challande, William Tan) and OpenAI (Predrag Gruevski)
 
+- **Ecosystem:** Python
+- **Category:** JSON library
+
 ## Details
 
 `orjson.loads()` caches JSON object keys by their 64-bit hash. On a hash match it
@@ -60,8 +63,15 @@ issues. Public disclosure followed on 2026-12-10, after a 2026-11-17 advisory
 deadline passed with no reply. The orjson repository had turned off GitHub issues
 and PRs before the disclosure.
 
+## Checking another library
+
+**Probe:** Inspect the cache hit path for full byte comparison. In a test build force hash collisions, then parse colliding keys in one document and across successive calls in both orders.
+
+**Expected result:** Distinct keys remain distinct regardless of cache history. Changing or randomizing the hash does not replace exact equality; the published collision pair is implementation/version-specific.
+
 ## Sources
 
 - https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/
 - https://cveawg.mitre.org/api/cve/CVE-2026-111182
 - https://news.ycombinator.com/item?id=50837317
+- https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/111xxx/CVE-2026-111182.json

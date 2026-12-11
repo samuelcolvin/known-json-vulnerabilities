@@ -14,6 +14,13 @@
 
 `decode_pointer_inplace()` mishandles the `~0` and `~1` escapes, so JSON Patch operations can resolve to different keys than the pointer names.
 
+## Checking another library
+
+**Probe:** Create distinct keys named slash, tilde and the literal sequences ~0 and ~1. Resolve and mutate them through escaped pointers, including ~01 and mixed adjacent escapes.
+
+**Expected result:** Decode each escape exactly once and target precisely the intended key. Authorization and mutation must resolve the same pointer representation.
+
 ## Sources
 
 - https://nvd.nist.gov/vuln/detail/CVE-2026-29036
+- https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/29xxx/CVE-2026-29036.json

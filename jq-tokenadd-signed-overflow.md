@@ -14,6 +14,12 @@
 
 The token buffer growth in the JSON parser's `tokenadd` can overflow a signed integer. No CVE.
 
+## Checking another library
+
+**Probe:** Inspect parser token-buffer doubling and append arithmetic near the signed maximum with overflow instrumentation; include an unfinished token that keeps growing.
+
+**Expected result:** Length growth fails before wrapping or narrowing. The exact large allocation needed for the original report is not established by a reduced-limit arithmetic test.
+
 ## Sources
 
 - https://seclists.org/oss-sec/2026/q2/141

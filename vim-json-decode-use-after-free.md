@@ -6,13 +6,19 @@
 - **Class:** Use after free / OOB read
 - **Affected:** 9.2.0511 to < 9.2.0844
 - **Fixed:** 9.2.0844
-- **Severity:** Not scored (CVE requested)
+- **Severity:** Medium (vendor); no CVSS stated
 - **Published:** 2026-07-24
 - **Category:** JSON parser embedded in another project
 
 ## Details
 
-`json_decode_item()` keeps a pointer into a buffer that `channel_fill()` replaces while more input is read.
+During channel JSON decoding, a refill replaces and frees the buffer while the surrounding item keeps an old pointer. If string decoding subsequently fails, diagnostic formatting uses that pointer. Reachability requires channel input split across reads and a failure after refill. Freed bytes normally appear only in enabled channel logs, not in a reply to the peer.
+
+## Checking another library
+
+**Probe:** Split a string across channel reads so refill replaces the buffer, then introduce an invalid escape and trigger diagnostic formatting.
+
+**Expected result:** Positions are stable offsets or refreshed pointers after refill. Inspect channel logs and memory instrumentation; the disclosed path does not normally return freed bytes to the peer.
 
 ## Sources
 

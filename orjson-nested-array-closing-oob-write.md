@@ -9,6 +9,9 @@
 - **Published:** 2026-12-08 (CERT/CC), revised 2026-12-10
 - **Credit:** Alexis Challande (Trail of Bits) and OpenAI researchers
 
+- **Ecosystem:** Python
+- **Category:** JSON library
+
 ## Details
 
 The compact serializer can write past the end of its heap buffer when it serializes
@@ -47,6 +50,12 @@ CERT/CC suggests:
 - Move to another library or to [meteorjson](https://github.com/trailofbits/meteorjson).
 
 The vendor didn't respond to CERT/CC, which first contacted them on 2026-10-19.
+
+## Checking another library
+
+**Probe:** Serialize nested arrays while varying the depth, leaf size and remaining capacity immediately before closing brackets. Test the optimized release path with debug assertions absent.
+
+**Expected result:** Every closing delimiter reserves capacity through a runtime check. A depth cap and a debug-only assertion are not substitutes for correct write bounds.
 
 ## Sources
 

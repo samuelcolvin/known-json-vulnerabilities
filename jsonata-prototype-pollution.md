@@ -14,7 +14,14 @@
 
 Expressions can write to `Object.prototype`.
 
+## Checking another library
+
+**Probe:** Exercise expression variable/function binding with prototype-sensitive names, then inspect the binding frame and global prototypes independently.
+
+**Expected result:** Environment frames use safe own-property access and cannot mutate inherited prototypes. Distinguish expression control from ordinary data supplied to a fixed trusted expression.
+
 ## Sources
 
 - https://nvd.nist.gov/vuln/detail/CVE-2026-12208
 - https://github.com/advisories/GHSA-663r-x48j-fg8p
+- https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/12xxx/CVE-2026-12208.json

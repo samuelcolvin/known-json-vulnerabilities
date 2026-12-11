@@ -12,13 +12,22 @@
 
 ## Details
 
-Issues found by search but not deeply verified:
+These are public issue reports and integration hazards, not independently reproduced CVEs:
 
-- protobuf upb issue #28632: the upb JSON decoder keeps the first duplicate `@type` key, while most parsers keep the last.
-- gjson issue #393: `ForEach` and `Get` disagree on duplicate keys.
-- ruby/json issue #1154: duplicate-key detection is bypassed by keys that only collide after UTF-8 transcoding.
-- LiteLLM issue #53556 (an application, not a library): a duplicate `user_role` key escalates a user to proxy_admin, showing the real-world impact of this class.
+- [protobuf/upb #28632](https://github.com/protocolbuffers/protobuf/issues/28632): `google.protobuf.Any` decoding with `ignore_unknowns` uses the first reached duplicate `@type`. The maintainer explicitly moved the report out of the security channel and questions whether the behavior is a bug.
+- [gjson #393](https://github.com/tidwall/gjson/issues/393): in the reported 1.19.0 test, `Get` uses the first member while `ForEach` yields all occurrences. A separate consumer may use the last. These API semantics are not automatically an authorization vulnerability.
+- [ruby/json #1154](https://github.com/ruby/json/issues/1154): the report concerns **generation** in 3.0.0, 3.1.0 and 3.2.0. Different Ruby string encodings can become the same UTF-8 output key after duplicate detection has already run.
+
+Duplicate-name behavior is not universally last-wins. The security question is whether validation, authorization and consumption agree on the same document. An unverified application anecdote has been removed from this library catalogue.
+
+## Checking another library
+
+**Probe:** Compare duplicate-key behavior across every parser, lookup API and downstream consumer using identical bytes. Also compare keys after escapes/transcoding and test generator duplicate guards.
+
+**Expected result:** The application has one explicit duplicate policy at its trust boundary. First-wins, last-wins and all-occurrences APIs can be valid individually; a discrepancy needs a concrete security decision to become a vulnerability.
 
 ## Sources
 
-- Found through the sources listed in the README; no direct link recorded.
+- https://github.com/protocolbuffers/protobuf/issues/28632
+- https://github.com/tidwall/gjson/issues/393
+- https://github.com/ruby/json/issues/1154

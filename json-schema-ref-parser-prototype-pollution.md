@@ -14,6 +14,13 @@
 
 `$ref` pointers containing `__proto__` segments write onto `Object.prototype`.
 
+## Checking another library
+
+**Probe:** Pass a prototype-sensitive path to the public $Refs.set API, with a harmless sentinel leaf, and inspect global prototypes. Test traversal through constructor/prototype as well.
+
+**Expected result:** Pointer mutation cannot traverse inherited prototype objects. Merely parsing a schema containing a $ref is not the public API precondition confirmed by the maintainer.
+
 ## Sources
 
 - https://nvd.nist.gov/vuln/detail/CVE-2026-15195
+- https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/15xxx/CVE-2026-15195.json

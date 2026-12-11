@@ -12,7 +12,13 @@
 
 ## Details
 
-`maxDocumentLength` is not enforced on some input paths. No CVE.
+Blocking parsers omit the final buffered bytes from document-length validation; async parsers similarly miss the final chunk when input ends. The reported DataInput path does not enforce the constraint at all. A complete oversized document can therefore pass even when a small `maxDocumentLength` is configured. The reviewed GHSA covers Jackson 3.0.0 through 3.1.0.
+
+## Checking another library
+
+**Probe:** Set the document cap below a small valid document’s size. Feed it in one buffer, several chunks with an oversized final chunk, Reader, byte-stream and DataInput forms; signal EOF explicitly.
+
+**Expected result:** Every supported capped entry point rejects excess input, including its last buffered bytes. Record units and any documented unsupported constraint rather than assuming bytes and characters are interchangeable.
 
 ## Sources
 

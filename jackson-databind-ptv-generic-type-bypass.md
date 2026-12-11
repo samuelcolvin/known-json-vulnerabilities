@@ -14,8 +14,15 @@
 
 Only the outer class of a generic type id was validated, so a type id like `ArrayList<com.evil.Gadget>` instantiates a denied class.
 
+## Checking another library
+
+**Probe:** Allow a benign container but deny an inert element class. Try direct, generic-container, nested-generic and map-key type IDs, recording class loading and constructors.
+
+**Expected result:** Every nested type is validated before loading or construction, not only the outer class. Confirm polymorphic class-name handling is reachable in the application.
+
 ## Sources
 
 - https://github.com/FasterXML/jackson-databind/security/advisories
 - https://nvd.nist.gov/vuln/detail/CVE-2026-54512
 - https://github.com/advisories/GHSA-j3rv-43j4-c7qm
+- https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/54xxx/CVE-2026-54512.json

@@ -14,7 +14,14 @@
 
 `parse` and `unflatten` can set properties on `Object.prototype`.
 
+## Checking another library
+
+**Probe:** Feed the format’s prototype-sensitive object records through both parse and unflatten. Snapshot global prototypes and each returned object’s prototype before and after.
+
+**Expected result:** No unauthorized prototype mutation occurs. Check global pollution, per-object replacement and an own __proto__ property separately; they have different downstream requirements.
+
 ## Sources
 
 - https://nvd.nist.gov/vuln/detail/CVE-2026-30226
 - https://github.com/advisories/GHSA-cfw5-2vxh-hr84
+- https://github.com/CVEProject/cvelistV5/blob/main/cves/2026/30xxx/CVE-2026-30226.json
