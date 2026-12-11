@@ -7,36 +7,48 @@ The list has 180 entries covering 167 CVEs. A few entries group bugs
 that were disclosed together and have no individual details, such as the cJSON bugs
 without CVEs. The core libraries with the most entries are jq / libjq (19), jackson-databind (18), Cpanel::JSON::XS (17), Oj (11), jackson-core (8), cJSON (7), JSON::XS (7), orjson (6).
 
-## Headline issues
+## Top things to check in your JSON library
 
-- **orjson (Python), unpatched.** Trail of Bits and OpenAI disclosed five CVEs on
-  2026-12-10:
+The 30 issues most worth checking first, ranked by judgement. Each one weighs:
 
-  - a key-cache hash collision that lets one key overwrite another, in the same
-    document or across requests;
-  - three heap overflows in `dumps()`, with code execution demonstrated;
-  - a use-after-free on released memoryviews.
+- **Impact:** the worst outcome. Code execution or an auth bypass ranks above memory disclosure, which ranks above denial of service.
+- **Reachability:** whether untrusted input reaches the bug with default settings, or only with an unusual option.
+- **Reach:** how widely the library is used.
+- **Exploitation:** whether it has been exploited in the wild.
+- **Fix:** whether a fixed release exists. Unpatched issues rank higher because the only fix is to migrate.
 
-  The maintainer has not responded and no fixed release exists. The fixes are in the
-  Trail of Bits fork, `meteorjson`.
+Where several entries share one upgrade, they appear together.
 
-- **fastjson 1.2.83 (Java).** A gadget-free pre-auth RCE under Spring Boot fat jars,
-  exploited in the wild (CVE-2026-16723). A related hash-collision bypass of the
-  AutoType allowlist was found in fastjson2.
-
-- **jackson-databind (Java).** A PolymorphicTypeValidator bypass through generic type
-  parameters (CVE-2026-54512). The fix was incomplete, which led to a CVSS 9.8 RCE
-  (CVE-2026-110879). There was also a long tail of `@JsonView`/`@JsonIgnore` bypasses
-  and DoS issues.
-
-- **cJSON (C), unpatched.** Joshua Rogers reported 33 bugs. Six CVEs have been
-  published so far, including use-after-free and stack-exhaustion bugs. Upstream is
-  inactive.
-
-- **Perl XS JSON libraries.** JSON::XS (7 CVEs) and Cpanel::JSON::XS (17 CVEs) had
-  large batches, including heap OOB writes and use-after-free.
-
-- **jq** had 16 CVEs, and **Oj** (Ruby) had 11, mostly memory-safety bugs in C code.
+01. **fastjson 1.2.68–1.2.83: gadget-free pre-auth RCE** ([CVE-2026-16723](fastjson-checkautotype-spring-boot-rce.md)). Exploited in the wild, and works with default settings in Spring Boot fat jars. Upgrade to 1.2.84 or move to fastjson2 / Jackson.
+02. **orjson ≤ 3.13.0: key substitution through the `loads()` key cache** ([CVE-2026-111182](orjson-key-cache-hash-collision.md)). Default `loads()`, about 8M downloads a day. A crafted key can overwrite `admin`-style fields across requests, even inside signed payloads. No upstream fix. Move to stdlib `json`, `pydantic_core` or `meteorjson`.
+03. **orjson 3.12–3.13: heap overflow in default `dumps()`** ([CVE-2026-111186](orjson-dumps-mixed-array-heap-overflow.md)). Code execution was demonstrated, and serializing attacker-influenced lists is enough to trigger it. No upstream fix.
+04. **orjson 3.10.6–3.13.0: OOB write serializing nested arrays** ([CVE-2026-120505](orjson-nested-array-closing-oob-write.md)). The bounds checks are `debug_assert!` only, so they are absent from release wheels. No upstream fix.
+05. **jackson-databind: PolymorphicTypeValidator bypass leading to RCE** ([CVE-2026-110879](jackson-databind-ptv-generic-type-incomplete-fix.md), incomplete fix of [CVE-2026-54512](jackson-databind-ptv-generic-type-bypass.md), plus [CVE-2026-54513](jackson-databind-subtype-array-bypass.md) and [CVE-2026-83557](jackson-databind-comparable-unsafe-base-type.md)). CVSS 9.8, but only reachable with polymorphic typing enabled (`activateDefaultTyping` or `@JsonTypeInfo` with class names). Upgrade to 2.18.12 / 2.21.8 / 2.22.4 / 3.1.8 / 3.2.4.
+06. **JSONata: code execution from crafted expressions** ([CVE-2026-77413/77414/77415](jsonata-expression-code-execution.md)). CVSS v4 9.3, critical wherever users can write expressions, as in integration and low-code tools. Upgrade to 1.8.9 / 2.2.1.
+07. **jsonpath (npm): code injection via static-eval** ([CVE-2026-1615](jsonpath-static-eval-code-injection.md)). CVSS 9.8 when the path comes from a user. Upgrade to 1.3.0.
+08. **Go `encoding/json`: error-value amplification** ([CVE-2026-97050](go-encoding-json-legacy-error-amplification.md)). The standard library, so every Go service that decodes JSON is affected. CPU and memory DoS. Upgrade Go to 1.26.12 / 1.27.5.
+09. **serde_json: depth-limit bypass leading to stack overflow** ([RUSTSEC-2026-0650](serde-json-rawvalue-depth-bypass.md)). Affects parsing into `serde_json::Value`, which nearly every Rust JSON service does somewhere. Upgrade to 1.0.157, which also fixes [RUSTSEC-2026-0649](serde-json-rawvalue-from-map-injection.md).
+10. **jackson-core: async parser ignores number-length limits** ([CVE-2026-18401](jackson-core-async-max-number-length.md), [CVE-2026-68494](jackson-core-async-chunked-digits.md)). The non-blocking parser sits under Spring WebFlux request bodies, and long numbers make it run out of memory or parse quadratically. Upgrade to 2.18.8 / 2.21.4 / 3.1.4 or later.
+11. **System.Text.Json / .NET runtime DoS** ([CVE-2026-128145](dotnet-system-text-json-dos-dec-a.md), [CVE-2026-136570](dotnet-system-text-json-dos-dec-b.md)). CVSS 7.5 and in every .NET app, though few details are public. Upgrade to 10.0.16 / 11.0.1.
+12. **devalue: prototype pollution and DoS in `parse`** ([CVE-2026-30226](devalue-parse-prototype-pollution.md), [CVE-2026-42570](devalue-sparse-array-dos.md), [CVE-2026-92708](devalue-arraybuffer-backing-leak.md)). Used by SvelteKit to move data between client and server. Upgrade to 5.9.3 or later.
+13. **flatted: `__proto__` prototype pollution** ([CVE-2026-33228](flatted-proto-prototype-pollution.md)). CVSS 9.8 if you `parse` untrusted flatted data. Upgrade to 3.4.2.
+14. **ujson: memory leak on out-of-range integers** ([CVE-2026-32874](ujson-out-of-range-integer-leak.md)). Default `loads()`, so repeated requests exhaust memory remotely. Upgrade to 5.13.0 or later, which also covers the other 2026 ujson fixes.
+15. **jackson-core 3.0: nesting-depth bypass** ([CVE-2026-29062](jackson-core-nesting-depth-bypass.md)) and **jackson-databind: quadratic `Duration` parsing** ([CVE-2026-68497](jackson-databind-duration-quadratic-parse.md)). Default-config DoS through common types. Upgrade to the latest patch release of your Jackson line.
+16. **json-smart: strict-mode bypass with a 0x1A byte** ([CVE-2026-113602](json-smart-strict-mode-0x1a-bypass.md)). A parser differential in a validating parser, which matters wherever one parser validates JSON and another consumes it. No fix listed.
+17. **jackson-databind: `@JsonIgnore` / `@JsonView` bypasses** ([CVE-2026-54515](jackson-databind-case-insensitive-ignore-bypass.md), [CVE-2026-54516](jackson-databind-jsonignore-renamed-setter.md), [CVE-2026-59888](jackson-databind-record-jsonignore-naming-strategy.md) and others). Mass assignment of fields that were meant to be read-only. Upgrade Jackson.
+18. **cJSON ≤ 1.7.19: unpatched memory-safety bugs** ([CVE-2026-87933](cjson-merge-patch-use-after-free.md), [CVE-2026-16554](cjson-print-string-ptr-integer-overflow.md), [30 more without CVEs](cjson-unassigned-bugs-joshua-rogers.md)). Embedded in countless C projects and firmware, and upstream is inactive. The worst bugs are in cJSON_Utils (Patch / Merge Patch) and on 32-bit platforms.
+19. **JSON::XS: heap OOB write and use-after-free in incremental parsing and FREEZE** ([CVE-2026-129114](json-xs-2026-129114.md), [CVE-2026-129115](json-xs-2026-129115.md), [CVE-2026-129113](json-xs-2026-129113.md)). Scored 9.1–9.8, but `incr_parse` or `allow_tags` is needed. Upgrade to 4.05.
+20. **Cpanel::JSON::XS: OOB write, use-after-free and type confusion** ([CVE-2026-110680](cpanel-json-xs-2026-110680.md), [CVE-2026-110686](cpanel-json-xs-2026-110686.md), [CVE-2026-9334](cpanel-json-xs-dupkeys-type-confusion.md) and the 4.80 batch). Upgrade to 4.80.
+21. **Oj (Ruby): use-after-free and heap overflow** ([CVE-2026-54897](oj-2026-54897.md), [CVE-2026-54903](oj-2026-54903.md) and nine others). Popular in Rails apps, but most bugs need a specific mode or option. Upgrade to 3.17.3.
+22. **org.json: unbounded numeric string DoS** ([CVE-2026-59171](org-json-tokener-numeric-string-dos.md)). Default `JSONTokener`, and widely used. Upgrade to 20260719.
+23. **RapidJSON: unpatched OOB reads and `Writer` overflow** ([CVE-2026-137415](rapidjson-writer-writestring-integer-overflow.md), [CVE-2026-124586](rapidjson-diyfp-cached-power-oob-read.md), [CVE-2026-116620](rapidjson-regex-stringstream-oob-read.md)). Public PoCs and no release since 1.1.0. Build from master or switch.
+24. **orjson < 3.11.6: unbounded recursion in `dumps()`** ([CVE-2025-67221](orjson-dumps-unbounded-recursion.md)). Fixed, but older pinned versions are still common.
+25. **simdjson: OOB reads** ([CVE-2026-88358](simdjson-parse-unpadded-oob-read.md) in `parse_unpadded()`, [CVE-2026-8295](simdjson-string-builder-integer-overflow.md) on 32-bit builds). Narrow API paths. Upgrade to 4.6.4 or later.
+26. **Ruby `json` gem: format-string injection, OOB write and UAF** ([CVE-2026-33210](ruby-json-duplicate-key-format-string.md), [CVE-2026-141523](ruby-json-control-characters-oob-write.md), [CVE-2026-71847](ruby-json-resumable-parser-uaf.md)). All behind non-default options, but the gem ships with Ruby. Upgrade the gem.
+27. **jq ≤ 1.8.1: heap overflows and recursion** ([CVE-2026-32316](jq-string-append-integer-overflow.md), [CVE-2026-49839](jq-rawfile-heap-oob-write.md), [CVE-2026-40164](jq-fixed-murmurhash-seed.md) and others). Relevant when jq or libjq processes untrusted input in pipelines. Upgrade to 1.8.2.
+28. **Eclipse Parsson: no document-size cap** ([CVE-2026-9563](parsson-document-size-dos.md)). The default JSON-P implementation in Jakarta EE servers. Upgrade to 1.1.8.
+29. **Jawn (used by circe): nesting and chunking DoS** ([CVE-2026-59990](jawn-nesting-depth-heap-exhaustion.md), [CVE-2026-61814](jawn-async-parser-quadratic.md)). Upgrade to 1.7.0.
+30. **Elixir `JSON`: unbounded integer literals** ([CVE-2026-115274](elixir-json-unbounded-integer.md)). In the standard library since 1.18. Upgrade Elixir.
 
 Recurring themes:
 
