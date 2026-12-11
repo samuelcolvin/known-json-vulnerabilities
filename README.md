@@ -376,3 +376,9 @@ reproducers were executed.
 - **2026-01-15** devalue (JavaScript), CVE-2026-22774, GHSA-vw5p-8cq8-m7mv: [Memory DoS in parse](devalue-parse-memory-dos.md). Resource exhaustion / DoS; High, CVSS 7.5; fixed: 5.6.2.
 - **2026-01-15** devalue (JavaScript), CVE-2026-22775, GHSA-g2pg-6438-jwpf: [ArrayBuffer hydration DoS](devalue-arraybuffer-hydration-dos.md). Resource exhaustion / DoS; High, CVSS 7.5; fixed: 5.6.2.
 - **2026** Various (upb, gjson, ruby/json) (Various), None assigned: [Duplicate-key parser differentials reported as issues](parser-differentials-without-cve.md). Parser differential; Not scored; fixed: See details.
+
+## License
+
+Copyright Samuel Colvin. Licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). See [LICENSE](LICENSE).
+
+The licence covers the original writing in this repository. Quoted material, such as excerpts and proof-of-concept snippets from the linked advisories, blog posts and CVE records, remains under its sources' terms.
